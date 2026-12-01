@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -9,6 +10,15 @@ return new class extends Migration
     public function up(): void
     {
         if (Schema::hasTable('clientes')) {
+            // The original ERP_SEIT schema has an invalid zero-date default
+            // on `updated_at` and puts ON UPDATE on `created_at`. Normalize
+            // both legacy timestamps before MySQL alters this table.
+            if (Schema::hasColumn('clientes', 'updated_at')) {
+                DB::statement(
+                    'ALTER TABLE `clientes` MODIFY `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, MODIFY `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'
+                );
+            }
+
             Schema::table('clientes', function (Blueprint $table) {
                 if (!Schema::hasColumn('clientes', 'modalidad')) $table->string('modalidad', 20)->nullable();
                 if (!Schema::hasColumn('clientes', 'clave')) $table->string('clave', 30)->nullable()->unique();
