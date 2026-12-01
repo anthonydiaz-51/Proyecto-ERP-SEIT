@@ -27,7 +27,7 @@
                             ?>
                             <option value="<?php echo e($orden->id); ?>"
                                 <?php echo e(old('orden_id', $pago->orden_id) == $orden->id ? 'selected' : ''); ?>>
-                                <?php echo e($orden->folio); ?> — <?php echo e($orden->cliente->nombre ?? '—'); ?> — Saldo $<?php echo e(number_format($saldo, 2)); ?>
+                                <?php echo e($orden->folio); ?> — <?php echo e($orden->cliente->nombre_mostrar ?? '—'); ?> — Saldo $<?php echo e(number_format($saldo, 2)); ?>
 
                             </option>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
@@ -135,4 +135,5 @@ unset($__errorArgs, $__bag); ?>
 <?php if (isset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54)): ?>
 <?php $component = $__componentOriginal9ac128a9029c0e4701924bd2d73d7f54; ?>
 <?php unset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54); ?>
-<?php endif; ?><?php /**PATH /Users/anthonydiaz/Documents/Projecto_ERP_Seit/erp-seit-backend/resources/views/finanzas/pagos/edit.blade.php ENDPATH**/ ?>
+<?php endif; ?>
+<?php /**PATH /Users/anthonydiaz/Documents/Projecto_ERP_Seit/erp-seit-backend/resources/views/finanzas/pagos/edit.blade.php ENDPATH**/ ?>

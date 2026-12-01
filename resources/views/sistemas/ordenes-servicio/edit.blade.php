@@ -63,7 +63,7 @@
                         <select name="cliente_id" class="mt-1 block w-full rounded-md border-gray-300">
                             @foreach($clientes as $cliente)
                                 <option value="{{ $cliente->id }}" {{ old('cliente_id', $orden->cliente_id) == $cliente->id ? 'selected' : '' }}>
-                                    {{ $cliente->nombre }}
+                                    {{ $cliente->nombre_mostrar }}
                                 </option>
                             @endforeach
                         </select>

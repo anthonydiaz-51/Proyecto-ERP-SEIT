@@ -129,7 +129,7 @@
                                     value="{{ $cliente->id }}"
                                     {{ old('cliente_id') == $cliente->id ? 'selected' : '' }}
                                 >
-                                    {{ $cliente->nombre }}
+                                    {{ $cliente->nombre_mostrar }}
                                 </option>
                             @endforeach
                         </select>

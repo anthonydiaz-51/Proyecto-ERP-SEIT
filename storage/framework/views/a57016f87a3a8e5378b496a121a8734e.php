@@ -45,7 +45,7 @@
                     <?php $__empty_1 = true; $__currentLoopData = $ordenes; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $orden): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                         <tr>
                             <td class="px-6 py-4 text-sm text-gray-900"><?php echo e($orden->folio); ?></td>
-                            <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($orden->cliente->nombre ?? '—'); ?></td>
+                            <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($orden->cliente->nombre_mostrar ?? '—'); ?></td>
                             <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($orden->tecnico->nombre ?? 'Sin asignar'); ?></td>
                             <td class="px-6 py-4 text-sm">
                                 <?php

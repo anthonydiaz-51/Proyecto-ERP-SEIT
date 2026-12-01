@@ -112,7 +112,7 @@
                             @forelse($grupo['cotizaciones'] as $cotizacion)
                                 <tr>
                                     <td class="px-6 py-4 text-sm text-gray-900">{{ $cotizacion->folio }}</td>
-                                    <td class="px-6 py-4 text-sm text-gray-500">{{ $cotizacion->cliente->nombre ?? '—' }}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">{{ $cotizacion->cliente->nombre_mostrar ?? '—' }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-500">{{ $cotizacion->fecha }}</td>
                                     <td class="px-6 py-4 text-sm text-gray-500">${{ number_format($cotizacion->total, 2) }}</td>
                                     <td class="px-6 py-4 text-sm">

@@ -47,7 +47,7 @@
                         <tr>
                             <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($pago->fecha); ?></td>
                             <td class="px-6 py-4 text-sm text-gray-900"><?php echo e($pago->orden->folio ?? '—'); ?></td>
-                            <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($pago->orden->cliente->nombre ?? '—'); ?></td>
+                            <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($pago->orden->cliente->nombre_mostrar ?? '—'); ?></td>
                             <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($pago->metodo_pago); ?></td>
                             <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($pago->referencia ?? '—'); ?></td>
                             <td class="px-6 py-4 text-sm text-gray-900 text-right">$<?php echo e(number_format($pago->monto, 2)); ?></td>
@@ -81,4 +81,5 @@
 <?php if (isset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54)): ?>
 <?php $component = $__componentOriginal9ac128a9029c0e4701924bd2d73d7f54; ?>
 <?php unset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54); ?>
-<?php endif; ?><?php /**PATH /Users/anthonydiaz/Documents/Projecto_ERP_Seit/erp-seit-backend/resources/views/finanzas/pagos/index.blade.php ENDPATH**/ ?>
+<?php endif; ?>
+<?php /**PATH /Users/anthonydiaz/Documents/Projecto_ERP_Seit/erp-seit-backend/resources/views/finanzas/pagos/index.blade.php ENDPATH**/ ?>

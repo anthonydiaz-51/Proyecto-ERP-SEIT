@@ -32,8 +32,8 @@
                 <tbody class="divide-y divide-gray-200">
                     @forelse ($clientes as $cliente)
                         <tr>
-                            <td class="px-6 py-4 text-sm text-gray-900">{{ $cliente->nombre }}</td>
-                            <td class="px-6 py-4 text-sm text-gray-500">{{ $cliente->tipo_cliente }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-900">{{ $cliente->nombre_mostrar }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-500">{{ $cliente->tipo_cliente }}{{ $cliente->modalidad ? ' · '.$cliente->modalidad : '' }}</td>
                             <td class="px-6 py-4 text-sm text-gray-500">{{ $cliente->email }}</td>
                             <td class="px-6 py-4 text-sm text-gray-500">{{ $cliente->telefono }}</td>
                             <td class="px-6 py-4 text-sm">

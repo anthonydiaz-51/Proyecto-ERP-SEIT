@@ -18,7 +18,7 @@
                             @endphp
                             <option value="{{ $orden->id }}"
                                 {{ old('orden_id', $ordenSeleccionada) == $orden->id ? 'selected' : '' }}>
-                                {{ $orden->folio }} — {{ $orden->cliente->nombre ?? '—' }} — Saldo ${{ number_format($saldo, 2) }}
+                                {{ $orden->folio }} — {{ $orden->cliente->nombre_mostrar ?? '—' }} — Saldo ${{ number_format($saldo, 2) }}
                             </option>
                         @endforeach
                     </select>

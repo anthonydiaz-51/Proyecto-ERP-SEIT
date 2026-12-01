@@ -42,8 +42,8 @@
                 <tbody class="divide-y divide-gray-200">
                     <?php $__empty_1 = true; $__currentLoopData = $clientes; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $cliente): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                         <tr>
-                            <td class="px-6 py-4 text-sm text-gray-900"><?php echo e($cliente->nombre); ?></td>
-                            <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($cliente->tipo_cliente); ?></td>
+                            <td class="px-6 py-4 text-sm text-gray-900"><?php echo e($cliente->nombre_mostrar); ?></td>
+                            <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($cliente->tipo_cliente); ?><?php echo e($cliente->modalidad ? ' · '.$cliente->modalidad : ''); ?></td>
                             <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($cliente->email); ?></td>
                             <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($cliente->telefono); ?></td>
                             <td class="px-6 py-4 text-sm">
@@ -82,4 +82,5 @@
 <?php if (isset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54)): ?>
 <?php $component = $__componentOriginal9ac128a9029c0e4701924bd2d73d7f54; ?>
 <?php unset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54); ?>
-<?php endif; ?><?php /**PATH /Users/anthonydiaz/Documents/Projecto_ERP_Seit/erp-seit-backend/resources/views/comercial/clientes/index.blade.php ENDPATH**/ ?>
+<?php endif; ?>
+<?php /**PATH /Users/anthonydiaz/Documents/Projecto_ERP_Seit/erp-seit-backend/resources/views/comercial/clientes/index.blade.php ENDPATH**/ ?>

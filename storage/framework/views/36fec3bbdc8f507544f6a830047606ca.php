@@ -122,7 +122,7 @@
                             <?php $__empty_1 = true; $__currentLoopData = $grupo['cotizaciones']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $cotizacion): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                                 <tr>
                                     <td class="px-6 py-4 text-sm text-gray-900"><?php echo e($cotizacion->folio); ?></td>
-                                    <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($cotizacion->cliente->nombre ?? '—'); ?></td>
+                                    <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($cotizacion->cliente->nombre_mostrar ?? '—'); ?></td>
                                     <td class="px-6 py-4 text-sm text-gray-500"><?php echo e($cotizacion->fecha); ?></td>
                                     <td class="px-6 py-4 text-sm text-gray-500">$<?php echo e(number_format($cotizacion->total, 2)); ?></td>
                                     <td class="px-6 py-4 text-sm">
@@ -156,4 +156,5 @@
 <?php if (isset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54)): ?>
 <?php $component = $__componentOriginal9ac128a9029c0e4701924bd2d73d7f54; ?>
 <?php unset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54); ?>
-<?php endif; ?><?php /**PATH /Users/anthonydiaz/Documents/Projecto_ERP_Seit/erp-seit-backend/resources/views/comercial/cotizaciones/index.blade.php ENDPATH**/ ?>
+<?php endif; ?>
+<?php /**PATH /Users/anthonydiaz/Documents/Projecto_ERP_Seit/erp-seit-backend/resources/views/comercial/cotizaciones/index.blade.php ENDPATH**/ ?>

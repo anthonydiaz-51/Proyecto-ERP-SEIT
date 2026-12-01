@@ -37,7 +37,7 @@
                         <tr>
                             <td class="px-6 py-4 text-sm text-gray-500">{{ $pago->fecha }}</td>
                             <td class="px-6 py-4 text-sm text-gray-900">{{ $pago->orden->folio ?? '—' }}</td>
-                            <td class="px-6 py-4 text-sm text-gray-500">{{ $pago->orden->cliente->nombre ?? '—' }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-500">{{ $pago->orden->cliente->nombre_mostrar ?? '—' }}</td>
                             <td class="px-6 py-4 text-sm text-gray-500">{{ $pago->metodo_pago }}</td>
                             <td class="px-6 py-4 text-sm text-gray-500">{{ $pago->referencia ?? '—' }}</td>
                             <td class="px-6 py-4 text-sm text-gray-900 text-right">${{ number_format($pago->monto, 2) }}</td>
