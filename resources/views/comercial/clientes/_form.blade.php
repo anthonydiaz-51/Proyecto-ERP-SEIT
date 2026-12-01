@@ -47,6 +47,44 @@
         },
         agregarEvento() {
             this.eventos.push({tipo: 'NOTA'});
+        },
+        direccionMaps(domicilio) {
+            return [domicilio.calle, domicilio.numero, domicilio.numero_interior, domicilio.colonia, domicilio.municipio, domicilio.estado, domicilio.cp]
+                .filter(valor => valor && String(valor).trim())
+                .join(', ');
+        },
+        abrirGoogleMaps(domicilio) {
+            const direccion = this.direccionMaps(domicilio);
+            const url = domicilio.ubicacion_maps?.trim()
+                || (direccion
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`
+                    : 'https://www.google.com/maps');
+
+            if (!domicilio.ubicacion_maps?.trim() && direccion) {
+                domicilio.ubicacion_maps = url;
+            }
+
+            window.open(url, '_blank', 'noopener,noreferrer');
+        },
+        obtenerUbicacion(domicilio) {
+            if (!navigator.geolocation) {
+                domicilio.mapsStatus = 'Este dispositivo o navegador no permite obtener la ubicación.';
+                return;
+            }
+
+            domicilio.mapsStatus = 'Solicitando permiso de ubicación…';
+            navigator.geolocation.getCurrentPosition(
+                ({ coords }) => {
+                    domicilio.ubicacion_maps = `https://www.google.com/maps/search/?api=1&query=${coords.latitude},${coords.longitude}`;
+                    domicilio.mapsStatus = 'Ubicación agregada. Puedes abrirla en Google Maps para comprobarla.';
+                },
+                (error) => {
+                    domicilio.mapsStatus = error.code === 1
+                        ? 'No se concedió permiso de ubicación. Puedes buscar el domicilio en Google Maps.'
+                        : 'No se pudo obtener la ubicación. Verifica el permiso y vuelve a intentarlo.';
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+            );
         }
      }">
     @if ($errors->any())
@@ -102,7 +140,7 @@
 
         <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
             <h3 class="mb-4 text-lg font-semibold text-gray-900" x-text="tipoCliente === 'PERSONA' ? 'Datos personales' : 'Datos fiscales y comerciales'"></h3>
-            <div x-show="tipoCliente === 'PERSONA'" class="grid gap-4 md:grid-cols-3">
+            <fieldset x-show="tipoCliente === 'PERSONA'" :disabled="tipoCliente !== 'PERSONA'" class="m-0 min-w-0 border-0 p-0 grid gap-4 md:grid-cols-3">
                 <div class="md:col-span-3">
                     <label class="block text-sm font-medium text-gray-700">Nombre(s) <span class="text-red-600">*</span></label>
                     <input name="nombre" value="{{ old('nombre', $editing && $cliente->tipo_cliente === 'PERSONA' ? $cliente->nombre : '') }}" maxlength="150"
@@ -159,9 +197,9 @@
                     <label class="block text-sm font-medium text-gray-700">Observaciones generales</label>
                     <textarea name="notas" rows="3" class="mt-1 w-full rounded-md border-gray-300">{{ old('notas', $editing ? $cliente->notas : '') }}</textarea>
                 </div>
-            </div>
+            </fieldset>
 
-            <div x-show="tipoCliente === 'EMPRESA'" x-cloak class="grid gap-4 md:grid-cols-2">
+            <fieldset x-show="tipoCliente === 'EMPRESA'" x-cloak :disabled="tipoCliente !== 'EMPRESA'" class="m-0 min-w-0 border-0 p-0 grid gap-4 md:grid-cols-2">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Razón social <span class="text-red-600">*</span></label>
                     <input name="razon_social" value="{{ old('razon_social', $editing && $cliente->tipo_cliente === 'EMPRESA' ? $cliente->razon_social : '') }}" maxlength="200" class="mt-1 block w-full rounded-md border-gray-300">
@@ -221,7 +259,7 @@
                     <input type="url" name="sitio_web" value="{{ old('sitio_web', $editing ? $cliente->sitio_web : '') }}" maxlength="255" placeholder="https://" class="mt-1 block w-full rounded-md border-gray-300">
                     @error('sitio_web') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
                 </div>
-            </div>
+            </fieldset>
         </section>
 
         <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -230,7 +268,7 @@
                     <h3 class="text-lg font-semibold text-gray-900">Domicilios</h3>
                     <p class="mt-1 text-sm text-gray-500">Puedes registrar domicilio fiscal, administrativo, de servicio, particular o sucursal.</p>
                 </div>
-                <button type="button" @click="agregarDomicilio()" class="rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">+ Agregar domicilio</button>
+                <button type="button" @click="agregarDomicilio()" class="seit-footer-link">+ Agregar domicilio</button>
             </div>
             @error('domicilios') <p class="mb-3 text-sm text-red-600">{{ $message }}</p> @enderror
 
@@ -257,11 +295,20 @@
                         <div><label class="block text-sm font-medium text-gray-700">Municipio</label><input x-model="domicilio.municipio" :name="`domicilios[${index}][municipio]`" maxlength="100" class="mt-1 w-full rounded-md border-gray-300"></div>
                         <div><label class="block text-sm font-medium text-gray-700">Estado</label><input x-model="domicilio.estado" :name="`domicilios[${index}][estado]`" maxlength="100" class="mt-1 w-full rounded-md border-gray-300"></div>
                         <div><label class="block text-sm font-medium text-gray-700">Código postal</label><input x-model="domicilio.cp" :name="`domicilios[${index}][cp]`" maxlength="10" class="mt-1 w-full rounded-md border-gray-300"></div>
-                        <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Ubicación en Maps <span x-show="tipoCliente === 'PERSONA'" class="text-red-600">*</span></label><input x-model="domicilio.ubicacion_maps" :name="`domicilios[${index}][ubicacion_maps]`" :required="tipoCliente === 'PERSONA'" maxlength="2000" placeholder="https://maps.google.com/..." class="mt-1 w-full rounded-md border-gray-300"></div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700">Ubicación en Maps <span x-show="tipoCliente === 'PERSONA'" class="text-red-600">*</span></label>
+                            <div class="mt-1 flex flex-col gap-2 sm:flex-row">
+                                <input x-model="domicilio.ubicacion_maps" :name="`domicilios[${index}][ubicacion_maps]`" :required="tipoCliente === 'PERSONA'" maxlength="2000" placeholder="El enlace se genera al buscar la dirección o usar la ubicación del dispositivo" class="min-w-0 flex-1 rounded-md border-gray-300">
+                                <button type="button" @click="abrirGoogleMaps(domicilio)" class="seit-footer-link">Abrir Google Maps</button>
+                                <button type="button" @click="obtenerUbicacion(domicilio)" class="rounded-md bg-sky-700 px-3 py-2 text-sm font-medium text-white hover:bg-sky-800">Usar ubicación actual</button>
+                            </div>
+                            <p x-show="domicilio.mapsStatus" x-text="domicilio.mapsStatus" class="mt-1 text-xs text-sky-800" role="status"></p>
+                        </div>
                         <div class="md:col-span-3"><label class="block text-sm font-medium text-gray-700">Referencias</label><textarea x-model="domicilio.referencias" :name="`domicilios[${index}][referencias]`" rows="2" class="mt-1 w-full rounded-md border-gray-300"></textarea></div>
                         <div class="md:col-span-2">
                             <label class="block text-sm font-medium text-gray-700">Foto de fachada <span x-show="tipoCliente === 'PERSONA' && !domicilio.foto_fachada" class="text-red-600">*</span></label>
-                            <input type="file" accept="image/*" :name="`domicilios[${index}][foto_fachada]`" :required="tipoCliente === 'PERSONA' && !domicilio.foto_fachada" class="mt-1 block w-full text-sm text-gray-700">
+                            <input type="file" accept="image/*" capture="environment" :name="`domicilios[${index}][foto_fachada]`" :required="tipoCliente === 'PERSONA' && !domicilio.foto_fachada" class="mt-1 block w-full text-sm text-gray-700">
+                            <p class="mt-1 text-xs text-gray-500">En celulares compatibles se abrirá la cámara trasera; en computadora podrás seleccionar una imagen.</p>
                             <template x-if="domicilio.foto_fachada"><p class="mt-1 text-xs text-gray-500">Ya hay una foto guardada; elige otra solo si deseas reemplazarla.</p></template>
                         </div>
                         <label class="inline-flex items-center gap-2 self-end text-sm text-gray-700"><input type="checkbox" x-model="domicilio.principal" :name="`domicilios[${index}][principal]`" value="1" class="rounded border-gray-300"> Domicilio principal</label>
@@ -295,6 +342,7 @@
         </section>
 
         <section x-show="tipoCliente === 'EMPRESA'" x-cloak class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <fieldset :disabled="tipoCliente !== 'EMPRESA'" class="m-0 min-w-0 border-0 p-0">
             <h3 class="mb-4 text-lg font-semibold text-gray-900">Información comercial</h3>
             <div class="grid gap-4 md:grid-cols-2">
                 <div><label class="block text-sm font-medium text-gray-700">Origen del cliente</label><select name="origen" class="mt-1 w-full rounded-md border-gray-300"><option value="">Selecciona una opción</option>@foreach (['Facebook', 'WhatsApp', 'Recomendación', 'Página web', 'Otro'] as $origen)<option value="{{ $origen }}" @selected(old('origen', $editing ? $cliente->origen : '') === $origen)>{{ $origen }}</option>@endforeach</select></div>
@@ -303,9 +351,11 @@
                 <div><label class="block text-sm font-medium text-gray-700">Límite de crédito</label><input type="number" min="0" step="0.01" name="limite_credito" value="{{ old('limite_credito', $editing ? $cliente->limite_credito : '') }}" class="mt-1 w-full rounded-md border-gray-300"></div>
                 <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Observaciones comerciales / internas</label><textarea name="notas" rows="3" class="mt-1 w-full rounded-md border-gray-300">{{ old('notas', $editing ? $cliente->notas : '') }}</textarea></div>
             </div>
+            </fieldset>
         </section>
 
         <section x-show="modalidad === 'POLIZA'" x-cloak class="space-y-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <fieldset :disabled="tipoCliente !== 'EMPRESA' || modalidad !== 'POLIZA'" class="m-0 min-w-0 border-0 p-0 space-y-6">
             <div><h3 class="text-lg font-semibold text-gray-900">Administración de póliza</h3><p class="mt-1 text-sm text-gray-500">Esta información se guarda en un registro de póliza separado del cliente.</p></div>
 
             <div>
@@ -402,6 +452,7 @@
                     </div>
                 </template>
             </div>
+            </fieldset>
         </section>
 
         @if ($editing)
@@ -413,8 +464,8 @@
         @endif
 
         <div class="flex flex-wrap justify-end gap-3">
-            <button type="reset" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100">Limpiar</button>
-            <a href="{{ route('comercial.clientes.index') }}" class="rounded-md px-4 py-2 text-sm text-gray-600 hover:bg-gray-100">Cancelar</a>
+            <button type="reset" class="seit-footer-link">Limpiar</button>
+            <a href="{{ route('comercial.clientes.index') }}" class="seit-footer-link">Cancelar</a>
             <button type="submit" class="rounded-md bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700">{{ $editing ? 'Guardar cambios' : 'Guardar cliente' }}</button>
         </div>
     </form>

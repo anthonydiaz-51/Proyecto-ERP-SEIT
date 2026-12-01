@@ -8,9 +8,15 @@
 <?php $attributes = $attributes->except(\App\View\Components\AppLayout::ignoredParameterNames()); ?>
 <?php endif; ?>
 <?php $component->withAttributes([]); ?>
-    <div class="max-w-2xl mx-auto text-center py-20">
-        <h2 class="text-xl font-semibold text-gray-700">Módulo en construcción</h2>
-        <p class="text-gray-500 mt-2">Este módulo (<?php echo e(ucfirst($modulo)); ?>) estará disponible próximamente.</p>
+     <?php $__env->slot('header', null, []); ?> 
+        <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00A8FF]">Compras SEIT</p>
+            <h1 class="mt-1 text-2xl font-semibold text-white">Registrar proveedor</h1>
+        </div>
+     <?php $__env->endSlot(); ?>
+
+    <div class="mx-auto max-w-4xl">
+        <?php echo $__env->make('compras.proveedores._form', ['proveedor' => null], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     </div>
  <?php echo $__env->renderComponent(); ?>
 <?php endif; ?>
@@ -21,4 +27,5 @@
 <?php if (isset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54)): ?>
 <?php $component = $__componentOriginal9ac128a9029c0e4701924bd2d73d7f54; ?>
 <?php unset($__componentOriginal9ac128a9029c0e4701924bd2d73d7f54); ?>
-<?php endif; ?><?php /**PATH /Users/anthonydiaz/Documents/Projecto_ERP_Seit/erp-seit-backend/resources/views/modulo-pendiente.blade.php ENDPATH**/ ?>
+<?php endif; ?>
+<?php /**PATH /Users/anthonydiaz/Documents/Projecto_ERP_Seit/erp-seit-backend/resources/views/compras/proveedores/create.blade.php ENDPATH**/ ?>
