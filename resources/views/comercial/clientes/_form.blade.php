@@ -39,6 +39,34 @@
         contactos: @js($initialContacts),
         eventos: @js(old('poliza_eventos', [])),
         init() { if (this.tipoCliente === 'PERSONA') this.modalidad = 'PARTICULAR'; },
+        limpiarFormulario(event) {
+            event.preventDefault();
+
+            this.tipoCliente = '';
+            this.modalidad = '';
+            this.domicilios = [{
+                tipo: '', calle: '', numero: '', numero_interior: '', colonia: '',
+                municipio: '', estado: '', cp: '', referencias: '',
+                ubicacion_maps: '', foto_fachada: '', principal: false
+            }];
+            this.contactos = [];
+            this.eventos = [];
+
+            this.$nextTick(() => {
+                const form = event.target;
+                form.querySelectorAll('input, select, textarea').forEach(campo => {
+                    if (campo.name === '_token' || campo.name === '_method') return;
+
+                    if (campo.type === 'checkbox' || campo.type === 'radio') {
+                        campo.checked = false;
+                    } else if (campo.tagName === 'SELECT') {
+                        campo.selectedIndex = -1;
+                    } else {
+                        campo.value = '';
+                    }
+                });
+            });
+        },
         agregarDomicilio() {
             this.domicilios.push({tipo: this.tipoCliente === 'PERSONA' ? 'PARTICULAR' : 'SUCURSAL', principal: false});
         },
@@ -100,7 +128,7 @@
           action="{{ $editing ? route('comercial.clientes.update', $cliente) : route('comercial.clientes.store') }}"
           enctype="multipart/form-data"
           class="space-y-6"
-          @reset.prevent="window.location.reload()">
+          @reset.prevent="limpiarFormulario($event)">
         @csrf
         @if ($editing) @method('PUT') @endif
 
@@ -118,8 +146,10 @@
                 <div>
                     <label for="tipo_cliente" class="block text-sm font-medium text-gray-700">Tipo de cliente <span class="text-red-600">*</span></label>
                     <select id="tipo_cliente" name="tipo_cliente" x-model="tipoCliente"
-                            @change="if (tipoCliente === 'PERSONA') modalidad = 'PARTICULAR'; else if (modalidad === 'PARTICULAR') modalidad = 'SERVICIO'"
+                            required
+                            @change="if (tipoCliente === 'PERSONA') modalidad = 'PARTICULAR'; else if (tipoCliente === 'EMPRESA' && !['SERVICIO', 'POLIZA'].includes(modalidad)) modalidad = 'SERVICIO'; else if (tipoCliente === '') modalidad = ''"
                             class="mt-1 block w-full rounded-md border-gray-300 focus:border-sky-500 focus:ring-sky-500">
+                        <option value="">Selecciona tipo de cliente</option>
                         <option value="PERSONA">Particular</option>
                         <option value="EMPRESA">Empresa</option>
                     </select>
@@ -129,6 +159,7 @@
                     <label for="modalidad" class="block text-sm font-medium text-gray-700">Modalidad de la empresa <span class="text-red-600">*</span></label>
                     <select id="modalidad" name="modalidad" x-model="modalidad" :disabled="tipoCliente !== 'EMPRESA'"
                             class="mt-1 block w-full rounded-md border-gray-300 focus:border-sky-500 focus:ring-sky-500">
+                        <option value="">Selecciona modalidad</option>
                         <option value="SERVICIO">Por servicio</option>
                         <option value="POLIZA">Por póliza</option>
                     </select>
@@ -282,7 +313,8 @@
                     <div class="grid gap-3 md:grid-cols-3">
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Tipo de domicilio <span class="text-red-600">*</span></label>
-                            <select x-model="domicilio.tipo" :name="`domicilios[${index}][tipo]`" class="mt-1 w-full rounded-md border-gray-300">
+                            <select x-model="domicilio.tipo" :name="`domicilios[${index}][tipo]`" required class="mt-1 w-full rounded-md border-gray-300">
+                                <option value="">Selecciona tipo de domicilio</option>
                                 <option value="PARTICULAR">Particular</option><option value="FISCAL">Fiscal</option><option value="ADMINISTRATIVO">Administrativo</option><option value="SERVICIO">Servicio</option><option value="SUCURSAL">Sucursal</option>
                             </select>
                         </div>
